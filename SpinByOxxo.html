@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Inicio de sesión </title>
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --accent:#2b6cb0;
+    --muted:#6b7280;
+    --radius:12px;
+    --shadow:0 6px 18px rgba(18,38,63,0.08);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(180deg,#eef2f7 0%,var(--bg) 100%);
+    padding:24px;
+    color:#0f172a;
+  }
+  .container{
+    width:100%;
+    max-width:420px;
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:22px;
+  }
+  h1{font-size:20px;margin:0 0 8px}
+  p.lead{margin:0 0 18px;color:var(--muted);font-size:14px}
+  .form-step{display:none}
+  .form-step.active{display:block}
+  label{display:block;font-size:13px;margin-bottom:6px;color:#263244}
+  input[type="text"], input[type="tel"], input[type="month"]{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #e6e9ee;
+    border-radius:8px;
+    font-size:15px;
+    box-sizing:border-box;
+    margin-bottom:12px;
+    background:#fbfdff;
+  }
+  .row{display:flex;gap:10px}
+  .row .col{flex:1}
+  .muted{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+  button{
+    padding:10px 14px;
+    border-radius:8px;
+    border:0;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--accent);color:white;min-width:110px}
+  .btn-ghost{background:transparent;border:1px solid #e6e9ee;color:#334155}
+  .error{color:#b91c1c;font-size:13px;margin-top:-6px;margin-bottom:10px}
+  .note{font-size:12px;color:#475569;margin-top:14px;background:#f8fafc;padding:10px;border-radius:8px}
+  footer{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+  @media (max-width:440px){ .container{padding:16px} }
+</style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="title">
+    <h1 id="title">Levantar Reporte</h1>
+    <p class="lead">Ingresa los datos del propietario.</p>
+
+    <!-- Paso 1 -->
+    <form id="step1" class="form-step active" novalidate>
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" name="nombre" type="text" placeholder="Ej. Ana López" autocomplete="name" required />
+      <div id="err-nombre" class="error" aria-live="polite" style="display:none"></div>
+
+      <label for="telefono">Número de teléfono</label>
+      <input id="telefono" name="telefono" type="tel" placeholder="10 o 11 dígitos (solo números)" inputmode="numeric" autocomplete="tel" required />
+      <div id="err-telefono" class="error" aria-live="polite" style="display:none"></div>
+
+      <div class="actions">
+        <div class="muted">Paso 1 de 2</div>
+        <button type="button" id="nextBtn" class="btn-primary">Siguiente →</button>
+      </div>
+    </form>
+
+    <!-- Paso 2 (datos de cuenta ficticios para práctica) -->
+    <form id="step2" class="form-step" novalidate>
+      <label for="cuenta">Número de cuenta</label>
+      <input id="cuenta" name="cuenta" type="text" placeholder="Ej. ACCT-000123 " autocomplete="off" required />
+      <div id="err-cuenta" class="error" aria-live="polite" style="display:none"></div>
+
+      <label for="titular">Nombre del propietario</label>
+      <input id="titular" name="titular" type="text" placeholder="Nombre Del Titular" autocomplete="name" required />
+      <div id="err-titular" class="error" aria-live="polite" style="display:none"></div>
+
+      <div class="row">
+        <div class="col">
+          <label for="vencimiento">Fecha de vencimiento (MM/AA)</label>
+          <input id="vencimiento" name="vencimiento" type="text" placeholder="MM/AA" inputmode="numeric" required />
+          <div id="err-vencimiento" class="error" aria-live="polite" style="display:none"></div>
+        </div>
+        <div class="col">
+          <label for="cvv">CVV</label>
+          <input id="cvv" name="cvv" type="text" placeholder="Tres Digitos" inputmode="numeric" required />
+          <div id="err-cvv" class="error" aria-live="polite" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="backBtn" class="btn-ghost">← Atrás</button>
+        <button type="submit" class="btn-primary">Enviar</button>
+      </div>
+    </form>
+
+    <div class="note" id="summary" style="display:none"></div>
+    <footer></footer>
+  </div>
+
+<script>
+/* JavaScript: validación y navegación entre pasos (prototipo educativo) */
+
+const step1 = document.getElementById('step1');
+const step2 = document.getElementById('step2');
+const nextBtn = document.getElementById('nextBtn');
+const backBtn = document.getElementById('backBtn');
+
+function showStep(n){
+  step1.classList.remove('active');
+  step2.classList.remove('active');
+  if(n===1) step1.classList.add('active');
+  if(n===2) step2.classList.add('active');
+}
+showStep(1);
+
+function showError(id, msg){
+  const el = document.getElementById(id);
+  if(!msg){ el.style.display='none'; el.textContent=''; }
+  else { el.style.display='block'; el.textContent=msg; }
+}
+
+/* Validadores sencillos */
+function validateStep1(){
+  const nombre = document.getElementById('nombre').value.trim();
+  const telefono = document.getElementById('telefono').value.replace(/\D/g,'');
+  let ok=true;
+  if(nombre.length < 3){ showError('err-nombre','Ingresa al menos 3 caracteres.'); ok=false; } else showError('err-nombre','');
+  if(!(telefono.length===10 || telefono.length===11)){ showError('err-telefono','Ingresa 10 u 11 dígitos (solo números).'); ok=false; } else showError('err-telefono','');
+  return ok;
+}
+
+function validateStep2(){
+  const cuenta = document.getElementById('cuenta').value.trim();
+  const titular = document.getElementById('titular').value.trim();
+  const venc = document.getElementById('vencimiento').value.trim();
+  const cvv = document.getElementById('cvv').value.replace(/\D/g,'');
+  let ok=true;
+  if(cuenta.length < 4){ showError('err-cuenta','Número de cuenta demasiado corto.'); ok=false; } else showError('err-cuenta','');
+  if(titular.length < 3){ showError('err-titular','Ingresa el nombre del titular.'); ok=false; } else showError('err-titular','');
+  // vencimiento formato MM/AA
+  if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(venc)){ showError('err-vencimiento','Formato MM/AA (ej. 08/26).'); ok=false; } else showError('err-vencimiento','');
+  if(!(cvv.length === 3 || cvv.length === 4)){ showError('err-cvv','Ingresa 3 dígitos .'); ok=false; } else showError('err-cvv','');
+  return ok;
+}
+
+/* Navegación */
+nextBtn.addEventListener('click', ()=>{
+  if(validateStep1()){
+    showStep(2);
+  }
+});
+backBtn.addEventListener('click', ()=> showStep(1));
+
+/* Envío: aquí no se envían datos a servidores reales. Mostramos un resumen de prueba. */
+document.getElementById('step2').addEventListener('submit', function(e){
+  e.preventDefault();
+  if(!validateStep2()) return;
+  // Construir resumen de PRUEBA (no contener datos sensibles reales)
+  const nombre = document.getElementById('nombre').value.trim();
+  const telefono = document.getElementById('telefono').value.replace(/\D/g,'');
+  const cuenta = document.getElementById('cuenta').value.trim();
+  const titular = document.getElementById('titular').value.trim();
+  const venc = document.getElementById('vencimiento').value.trim();
+  const cvv = document.getElementById('cvv').value.trim();
+
+  const summary = document.getElementById('summary');
+  summary.style.display='block';
+  summary.innerHTML = '<strong>Resumen:</strong><br>'
+    + 'Nombre: ' + escapeHtml(nombre) + '<br>'
+    + 'Teléfono: ' + escapeHtml(telefono) + '<br>'
+    + 'Cuenta: ' + escapeHtml(cuenta) + '<br>'
+    + 'Titular: ' + escapeHtml(titular) + '<br>'
+    + 'Vencimiento: ' + escapeHtml(venc) + '<br>'
+    + 'Código: ' + escapeHtml(cvv) + '<br><br>'
+    + '<em>Gracias, tu solicitud esta en proceso.</em>';
+  // Reset opcional:
+  // document.getElementById('step1').reset();
+  // document.getElementById('step2').reset();
+  showStep(1);
+});
+
+/* pequeña función para escapar HTML en el resumen */
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]); });
+}
+</script>
+</body>
+</html>
